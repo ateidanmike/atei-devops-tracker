@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atei Devops Progress Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, encouraging, agency-grade; a learner's working tool.
+   IDEA: a passport being stamped: each certificate is a stamp toward the 15 needed to enter.
+   PICTURE: big progress dial 0-15 with 11 category stamps beside it, live.
+   COLOUR+TYPE: Atei Devops navy field, orange accent, yellow for the key figure; Poppins.
+   LAYOUT: dial band first, then the certification list, then the report. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ef,#0e1a30);--card:light-dark(#fff,#15233f);--ink:light-dark(#14284b,#eef2f9);--mute:light-dark(#5f6b7d,#a9b5c9);--line:light-dark(#e6dfd0,#26375a);--navy:#14284b;--or:#f26b1d;--ye:#f7b500;--ok:light-dark(#127a4a,#4fd18f);--soft:light-dark(#fdf1e8,#2a2433)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}h2{font-size:clamp(22px,3vw,30px)}
+.band{padding:clamp(22px,4vw,48px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer;font-weight:500}
+button.pri{background:var(--or);border-color:var(--or);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;width:100%}
+.muted{color:var(--mute);font-size:14px}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#fff}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.brand b{font-size:15px;letter-spacing:.02em}.brand span{font-size:13px;color:#c9d3e6}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero h1{font-size:clamp(30px,4.4vw,48px)}.hero p{color:#dbe3f1;max-width:52ch;margin:12px 0 0}
+.dialbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;background:#1d3560;border-radius:18px;padding:20px}
+.dial{position:relative;width:clamp(150px,22vw,200px);aspect-ratio:1}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial .n{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.dial .n strong{font-size:clamp(38px,6vw,56px);line-height:1;color:var(--ye)}.dial .n small{color:#c9d3e6;font-size:13px}
+.arc{transition:stroke-dashoffset .8s ease}
+.stamps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.st{aspect-ratio:1;border-radius:50%;border:2px dashed #4a6596;display:grid;place-content:center;font-weight:700;font-size:13px;color:#8fa3c7}
+.st.on{border:2px solid var(--or);background:var(--or);color:#fff;transform:rotate(-8deg)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.facts div{background:#14284b;border-radius:12px;padding:10px}.facts b{display:block;font-size:20px}.facts span{font-size:12px;color:#c9d3e6}
+#verdict{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff;color:#14284b;font-size:14px}
+#verdict strong{color:var(--or)}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+@media(max-width:520px){.dialbox{grid-template-columns:1fr;justify-items:center}.stamps{grid-template-columns:repeat(6,40px)}.facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<header class="band top">
+ <div class="wrap">
+  <div class="brand"><b>Atei Devops</b><span id="save">Your progress saves automatically</span></div>
+  <div class="hero">
+   <div>
+    <h1>Certification progress tracker</h1>
+    <p>Mark each certification as you go. The tracker checks you against the joining rules: 15 certificates, all 6 core, and every one of the 11 categories. Then generate your report and send it with your application.</p>
+   </div>
+   <div class="dialbox">
+    <div class="dial"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#2c4677" stroke-width="12"/><circle id="arc" class="arc" cx="60" cy="60" r="52" fill="none" stroke="#f26b1d" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+     <div class="n"><strong id="cnt">0</strong><small>of 15 certificates</small></div></div>
+    <div>
+     <div class="stamps" id="stamps"></div>
+     <div class="facts"><div><b id="fCore">0/6</b><span>Core done</span></div><div><b id="fCat">0/11</b><span>Categories</span></div><div><b id="fHrs">0 h</b><span>Study logged</span></div></div>
+    </div>
+   </div>
+  </div>
+  <div id="verdict"></div>
+ </div>
+</header>
+
+<style>
+.prof{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.prof label{font-size:13px;font-weight:500;display:grid;gap:4px}
+@media(max-width:860px){.prof{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.prof{grid-template-columns:1fr}}
+</style>
+<section class="band" style="padding-bottom:0">
+ <div class="wrap">
+  <h2>Your details</h2>
+  <div class="prof">
+   <label>Full name<input id="pName" autocomplete="name"></label>
+   <label>Email<input id="pEmail" type="email" autocomplete="email"></label>
+   <label>Phone<input id="pPhone" type="tel" autocomplete="tel"></label>
+   <label>Main role<select id="pRole"></select></label>
+   <label>Start date<input id="pStart" type="date"></label>
+   <label>Target date<input id="pTarget" type="date"></label>
+   <label>Practical assessment<select id="pTask"><option value="">Not started</option><option>Task received</option><option>Submitted</option><option>Passed</option><option>Resit needed</option></select></label>
+   <label>Assessment score (%)<input id="pScore" type="number" min="0" max="100" inputmode="numeric"></label>
+  </div>
+ </div>
+</section>
+
+<style>
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.tools input{flex:1 1 220px;width:auto}.tools select{width:auto;flex:0 1 210px}
+.cat{margin-top:22px}.cat h3{font-size:17px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.cat h3 em{font-style:normal;color:var(--or)}.cat h3 small{font-weight:400;color:var(--mute);font-size:13px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;align-items:center}
+.row.done{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}.row.prog{box-shadow:inset 4px 0 0 var(--ye)}
+.row .t{font-weight:600}.row .m{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.tag.c{background:var(--or);color:#fff}.tag.r{background:var(--soft);color:var(--or)}
+.row a{color:var(--or);font-size:13px;overflow-wrap:anywhere}
+.ext{grid-column:1/-1;display:grid;grid-template-columns:160px minmax(0,1fr);gap:8px}
+.ext[hidden]{display:none}
+@media(max-width:600px){.row{grid-template-columns:1fr}.ext{grid-template-columns:1fr}}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+</style>
+<section class="band">
+ <div class="wrap">
+  <h2>Certifications</h2>
+  <p class="muted">54 free certifications across two tracks. Set each one to In progress or Completed. Completed ones ask for the date and your certificate ID or verification link.</p>
+  <div class="tools">
+   <input id="q" type="search" placeholder="Search certifications or providers" aria-label="Search">
+   <select id="fTrack" aria-label="Track"><option value="">Both tracks</option><option value="A">Track A: Performance Marketing</option><option value="B">Track B: SEO</option></select>
+   <select id="fStat" aria-label="Status"><option value="">Any status</option><option value="0">Not started</option><option value="1">In progress</option><option value="2">Completed</option><option value="core">Core only</option><option value="role">Recommended for my role</option></select>
+  </div>
+  <div id="list"></div>
+ </div>
+</section>
+
+<style>
+.mods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.mod{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:44px;cursor:pointer}
+.mod input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--or)}
+@media(max-width:860px){.mods{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.mods{grid-template-columns:1fr}}
+</style>
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Kenya-focused modules</h2>
+  <p class="muted">Optional and not counted toward the 15, but noted on your report.</p>
+  <div class="mods" id="mods"></div>
+ </div>
+</section>
+
+<style>
+.rep{background:var(--navy);color:#fff}
+.rep .box{background:var(--card);color:var(--ink);border-radius:18px;padding:clamp(16px,3vw,28px);margin-top:16px}
+.rep table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.rep th,.rep td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.rep th{font-size:13px;color:var(--mute);font-weight:600}
+.rk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.rk div{border:1px solid var(--line);border-radius:12px;padding:10px}.rk b{display:block;font-size:22px;color:var(--or)}
+.rk span{font-size:12px;color:var(--mute)}
+.chk{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px;font-size:14px}
+.chk li::before{content:"✗ ";color:#c0392b;font-weight:700}.chk li.y::before{content:"✓ ";color:var(--ok)}
+#msg{min-height:22px;color:var(--ye);font-size:14px;margin-top:10px}
+.confirm{display:none;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.confirm.show{display:flex}
+@media(max-width:600px){.rk{grid-template-columns:repeat(2,minmax(0,1fr))}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}}
+</style>
+<section class="band rep">
+ <div class="wrap">
+  <h2>Progress report</h2>
+  <p style="color:#c9d3e6;margin:8px 0 0">Updates live. Download it to send with your application, or copy a text summary.</p>
+  <div class="tools">
+   <button class="pri" id="dlPdf">Download report (PDF)</button>
+   <button id="dlCsv">Download CSV</button>
+   <button id="cp">Copy summary</button>
+   <button id="rs">Reset tracker</button>
+  </div>
+  <div class="confirm" id="conf"><span>Clear all progress and details? This cannot be undone.</span><button class="pri" id="rsYes">Yes, reset</button><button id="rsNo">Cancel</button></div>
+  <div id="msg" role="status"></div>
+  <div class="box" id="report"></div>
+ </div>
+</section>
+
+<script>
+{
+const CATS=[
+["A1","Paid Search","A"],["A2","Paid Social","A"],["A3","Display, Video & Programmatic","A"],["A4","E-commerce & Retail Media","A"],["A5","Analytics, Attribution & Optimisation","A"],["A6","Retention & Lifecycle","A"],
+["B1","Foundational & Platform","B"],["B2","Technical SEO","B"],["B3","Content & Authority","B"],["B4","Tool Mastery & Hands-On","B"],["B5","Local, Niche & Emerging SEO","B"]];
+const SK="skillshop.exceedlms.com",MS="about.ads.microsoft.com/en/resources/training/certification/learning-lab",SR="semrush.com/academy",HS="academy.hubspot.com",YO="yoast.com/academy",EM="emarketinginstitute.org",FB="facebook.com/business/learn",TT="tiktok.com/business/learn",TD="edgeacademy.thetradedesk.com",AH="ahrefs.com/academy";
+// id, cat, name, provider, hours, link
+const C=[
+["gads-search","A1","Google Ads Search Certification","Google Skillshop",4,SK],
+["gads-meas","A1","Google Ads Measurement Certification","Google Skillshop",3.5,SK],
+["ms-search","A1","Microsoft Advertising Search Certification","Microsoft Advertising",4,MS],
+["sr-ppc","A1","Semrush PPC Fundamentals Certification","Semrush Academy",3.5,SR],
+["hs-ads","A1","HubSpot Digital Advertising Certification","HubSpot Academy",3.5,HS],
+["meta-ai","A2","Meta Blueprint - AI for Marketers","Meta",1.5,FB],
+["tt-ads","A2","TikTok Ads Fundamentals","TikTok Academy",1,TT],
+["x-ads","A2","X (Twitter) Ads Academy Certification","X (Twitter)",3,"ads.x.com"],
+["li-labs","A2","LinkedIn Marketing Labs Certification","LinkedIn",3,"business.linkedin.com/marketing-solutions/marketing-labs"],
+["pin","A2","Pinterest Academy Certification","Pinterest",2.5,"business.pinterest.com/en/pinterest-academy"],
+["gads-disp","A3","Google Ads Display Certification","Google Skillshop",4,SK],
+["gads-vid","A3","Google Ads Video Certification","Google Skillshop",3.5,SK],
+["ms-native","A3","Microsoft Advertising Native & Display Certification","Microsoft Advertising",4,MS],
+["ttd-prog","A3","The Trade Desk Edge Academy - Programmatic Principles","The Trade Desk",3,TD],
+["ttd-found","A3","The Trade Desk Edge Academy - Marketing Foundations","The Trade Desk",3,TD],
+["gads-shop","A4","Google Ads Shopping Ads Certification","Google Skillshop",3.5,SK],
+["ms-retail","A4","Microsoft Advertising Retail (Shopping) Certification","Microsoft Advertising",4,MS],
+["amz-ads","A4","Amazon Ads Certification","Amazon Ads",4,"advertising.amazon.com/library/education"],
+["amz-dsp","A4","Amazon DSP Certification","Amazon Ads Academy",4,"advertising.amazon.com/academy"],
+["tt-shop","A4","TikTok Shop Ads Academy","TikTok Academy",1,TT],
+["ga4","A5","Google Analytics 4 (GA4) Certification","Google Skillshop",5,SK],
+["sl-cro","A5","Simplilearn SkillUp - Conversion Rate Optimization","Simplilearn",2,"simplilearn.com/free-conversion-rate-optimization-course-skillup"],
+["gads-apps","A5","Google Ads Apps Certification","Google Skillshop",3.5,SK],
+["sr-aivis","A5","Semrush AI Visibility Essentials Certification","Semrush Academy",1,SR,"B5"],
+["hs-mhub","A5","HubSpot Marketing Hub Software Certification","HubSpot Academy",3.5,HS],
+["kl-email","A6","Klaviyo Email Marketing Certification","Klaviyo Academy",5,"academy.klaviyo.com"],
+["kl-sms","A6","Klaviyo SMS Marketing Certification","Klaviyo Academy",2.5,"academy.klaviyo.com"],
+["sf-mc","A6","Salesforce Trailhead - Marketing Cloud Basics Badge","Salesforce Trailhead",2.5,"trailhead.salesforce.com"],
+["cc-email","A6","Constant Contact Academy - Email Marketing Course","Constant Contact",2.5,"constantcontact.com"],
+["meta-comm","A6","Meta Blueprint - Community Management Fundamentals","Meta",1.5,FB],
+["sr-seo","B1","Semrush SEO Fundamentals Certification","Semrush Academy",4.5,SR],
+["hs-seo","B1","HubSpot SEO Certification","HubSpot Academy",3.5,HS],
+["yo-beg","B1","Yoast SEO for Beginners","Yoast SEO Academy",2,YO],
+["em-seo","B1","eMarketing Institute SEO Certified Professional","eMarketing Institute",5,EM],
+["gdg","B1","Google Digital Garage - Fundamentals of Digital Marketing","Google",40,"learndigital.withgoogle.com"],
+["sr-tech","B2","Technical SEO Course with Bastian Grimm","Semrush Academy",5,SR],
+["sr-onpage","B2","On-Page and Technical SEO Course","Semrush Academy",1,SR],
+["sr-tool","B2","Semrush SEO Toolkit Certification","Semrush Academy",4,SR],
+["yo-sd","B2","Yoast Academy - Structured Data for Beginners","Yoast SEO Academy",1.5,YO],
+["wp-seo","B2","WordPress.com - Intro to SEO","WordPress.com",1,"wordpress.com/learn"],
+["sr-dean","B3","SEO Content Marketing Course with Brian Dean","Semrush Academy",5,SR],
+["sr-cm","B3","Semrush Content Marketing Certification","Semrush Academy",3.5,SR],
+["ah-blog","B3","Ahrefs Blogging for Business Course","Ahrefs Academy",5,AH],
+["em-cm","B3","eMarketing Institute Content Marketing Certified Professional","eMarketing Institute",4,EM],
+["hs-cm","B3","HubSpot Content Marketing Certification","HubSpot Academy",4.5,HS],
+["ah-seo","B4","Ahrefs SEO Course for Beginners","Ahrefs Academy",3,AH],
+["yo-plug","B4","Yoast SEO for WordPress Plugin Training","Yoast SEO Academy",1.5,YO],
+["yo-wp","B4","Yoast Academy - WordPress for Beginners","Yoast SEO Academy",1.5,YO],
+["yo-block","B4","Yoast Academy - Block Editor Training","Yoast SEO Academy",1,YO],
+["ser","B4","SE Ranking Academy - SEO Basics","SE Ranking",2,"seranking.com/academy"],
+["sr-local","B5","Semrush Local SEO Essentials Certification","Semrush Academy",2.5,SR],
+["ibm","B5","IBM SkillsBuild - Digital Marketing Fundamentals","IBM SkillsBuild",5,"skillsbuild.org"],
+["em-dmcp","B5","eMarketing Institute Digital Marketing Certified Professional (DMCP)","eMarketing Institute",9,EM],
+["hs-inb","B5","HubSpot Inbound Marketing Certification","HubSpot Academy",3.5,HS]];
+const CORE=["gads-search","ga4","meta-ai","sr-seo","sr-tech","hs-cm"];
+const ROLES={"SEO Specialist":["ah-seo","sr-tool","yo-sd","sr-local","sr-dean","sr-aivis"],
+"Paid Ads Specialist":["gads-meas","gads-disp","gads-vid","gads-shop","tt-ads","li-labs","sl-cro"],
+"Social Media Manager":["tt-ads","x-ads","li-labs","pin","meta-comm","hs-inb"],
+"Email & Retention Specialist":["kl-email","kl-sms","sf-mc","cc-email","hs-mhub"],
+"Analytics & Growth":["gads-meas","sl-cro","gads-apps","hs-mhub","sr-aivis"],
+"Content & Web (SEO-led)":["sr-cm","ah-blog","yo-wp","yo-block","wp-seo"]};
+const MODS=[["gbp","Google Business Profile for Nairobi businesses"],["wa","WhatsApp Business"],["mpesa","M-Pesa checkout tracking"],["dpa","Data Protection Act 2019 (Kenya)"]];
+const STAT=["Not started","In progress","Completed"];
+const catName=Object.fromEntries(CATS.map(c=>[c[0],c[1]]));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const blank=()=>({p:{},c:{},m:{},u:""});
+let S=blank(),db=null,ref=null,dl=null,timer=null;
+
+// --- storage ---
+const LS="atei-tracker-v1";
+try{const r=localStorage.getItem(LS);if(r)S=Object.assign(blank(),JSON.parse(r))}catch(e){}
+function persist(){
+  S.u=new Date().toISOString();
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  clearTimeout(timer);
+  timer=setTimeout(async()=>{
+    if(!ref){$("save").textContent="Saved on this device";return}
+    try{await ref.set(JSON.parse(JSON.stringify(S)));$("save").textContent="Saved to your account"}
+    catch(e){$("save").textContent="Saved on this device"}
+  },700);
+}
+(async()=>{
+  try{
+    if(typeof claude==="undefined")return;
+    db=await claude.use("db");const user=await claude.use("user");
+    const id=user?await user.id():null;
+    if(db&&id){
+      ref=db.doc("data/users/"+id+"/tracker");
+      const snap=await ref.get();
+      if(snap.exists){const d=snap.data();if(!S.u||(d.u&&d.u>S.u)){S=Object.assign(blank(),JSON.parse(JSON.stringify(d)));fill();render()}}
+      $("save").textContent="Saved to your account";
+    }
+  }catch(e){}
+  try{if(typeof claude!=="undefined")dl=await claude.use("downloads")}catch(e){}
+})();
+
+// --- logic ---
+const st=id=>(S.c[id]&&S.c[id].s)||0;
+function calc(){
+  const done=C.filter(c=>st(c[0])===2);
+  const cats=new Set();done.forEach(c=>{cats.add(c[1]);if(c[6])cats.add(c[6])});
+  const core=CORE.filter(id=>st(id)===2).length;
+  const hrs=C.reduce((a,c)=>a+(st(c[0])===2?c[4]:st(c[0])===1?c[4]/2:0),0);
+  const proof=done.filter(c=>{const x=S.c[c[0]];return x.d&&(x.l||"").trim()}).length;
+  const n=done.length,ok15=n>=15,okCore=core===6,okCat=cats.size===11,okProof=proof===n&&n>0;
+  const elig=ok15&&okCore&&okCat&&okProof;
+  const passed=S.p.task==="Passed";
+  let level="Applicant";
+  if(elig&&passed)level=n>=35?"Associate (Lead count reached)":n>=25?"Associate (Specialist count reached)":"Associate";
+  else if(elig)level="Eligible for practical assessment";
+  return{done,n,cats,core,hrs,proof,ok15,okCore,okCat,okProof,elig,level,missing:CATS.filter(c=>!cats.has(c[0]))};
+}
+
+// --- render ---
+$("pRole").innerHTML='<option value="">Choose a role</option>'+Object.keys(ROLES).map(r=>`<option>${esc(r)}</option>`).join("");
+const PF={pName:"name",pEmail:"email",pPhone:"phone",pRole:"role",pStart:"start",pTarget:"target",pTask:"task",pScore:"score"};
+function fill(){for(const k in PF)$(k).value=S.p[PF[k]]||"";drawMods()}
+for(const k in PF)$(k).addEventListener("input",()=>{S.p[PF[k]]=$(k).value;persist();if(k==="pRole"||k==="pTask")render();else renderReport()});
+
+function drawMods(){
+  $("mods").innerHTML=MODS.map(m=>`<label class="mod"><input type="checkbox" data-m="${m[0]}" ${S.m[m[0]]?"checked":""}><span>${esc(m[1])}</span></label>`).join("");
+}
+$("mods").addEventListener("change",e=>{const k=e.target.dataset.m;if(!k)return;S.m[k]=e.target.checked;persist();renderReport()});
+
+function render(){
+  const r=calc();
+  $("cnt").textContent=r.n;
+  $("arc").style.strokeDashoffset=326.7*(1-Math.min(r.n,15)/15);
+  $("stamps").innerHTML=CATS.map(c=>`<div class="st ${r.cats.has(c[0])?"on":""}" title="${esc(c[1])}">${c[0]}</div>`).join("");
+  $("fCore").textContent=r.core+"/6";$("fCat").textContent=r.cats.size+"/11";$("fHrs").textContent=Math.round(r.hrs)+" h";
+  let v;
+  if(r.elig)v=`<strong>${esc(r.level)}.</strong> You meet every certification rule. ${S.p.task==="Passed"?"Practical assessment passed.":"Next step: apply and complete your practical assessment."}`;
+  else{const need=[];if(!r.ok15)need.push(`${15-r.n} more certificate${15-r.n===1?"":"s"}`);if(!r.okCore)need.push(`${6-r.core} core`);if(!r.okCat)need.push(`categories ${r.missing.map(c=>c[0]).join(", ")}`);if(r.n&&!r.okProof)need.push(`dates and IDs/links for ${r.n-r.proof} completed`);
+    v=`<strong>Still needed:</strong> ${esc(need.join(" · ")||"start your first certification")}`}
+  $("verdict").innerHTML=v;
+  renderList();renderReport();
+}
+
+function renderList(){
+  const q=$("q").value.toLowerCase().trim(),tr=$("fTrack").value,fs=$("fStat").value,rec=ROLES[S.p.role]||[];
+  let html="";
+  for(const cat of CATS){
+    if(tr&&cat[2]!==tr)continue;
+    const items=C.filter(c=>c[1]===cat[0]||(c[6]===cat[0])).filter(c=>{
+      if(q&&!(c[2]+" "+c[3]).toLowerCase().includes(q))return false;
+      if(fs==="core")return CORE.includes(c[0]);if(fs==="role")return rec.includes(c[0]);
+      if(fs!=="")return String(st(c[0]))===fs;return true});
+    if(!items.length)continue;
+    const dn=C.filter(c=>(c[1]===cat[0]||c[6]===cat[0])&&st(c[0])===2).length;
+    html+=`<div class="cat"><h3><em>${cat[0]}</em>${esc(cat[1])}<small>${dn} of 5 completed</small></h3>`;
+    html+=items.map(c=>{const x=S.c[c[0]]||{},s=x.s||0,url="https://"+c[5];
+      return `<div class="row ${s===2?"done":s===1?"prog":""}"><div><div class="t">${esc(c[2])}${CORE.includes(c[0])?'<span class="tag c">Core</span>':""}${rec.includes(c[0])?'<span class="tag r">Your role</span>':""}${c[6]?'<span class="tag r">Counts once</span>':""}</div>
+      <div class="m">${esc(c[3])} · about ${c[4]} h · <a href="${url}" target="_blank" rel="noopener">${esc(c[5])}</a></div></div>
+      <select data-id="${c[0]}" data-f="s" aria-label="Status for ${esc(c[2])}">${STAT.map((t,i)=>`<option value="${i}" ${i===s?"selected":""}>${t}</option>`).join("")}</select>
+      <div class="ext" ${s===2?"":"hidden"}><input type="date" data-id="${c[0]}" data-f="d" value="${esc(x.d||"")}" aria-label="Date earned"><input data-id="${c[0]}" data-f="l" value="${esc(x.l||"")}" placeholder="Certificate ID or verification link" aria-label="Certificate ID or link"></div></div>`}).join("");
+    html+="</div>";
+  }
+  $("list").innerHTML=html||'<div class="empty">No certifications match these filters.</div>';
+}
+$("list").addEventListener("change",e=>{const t=e.target,id=t.dataset.id;if(!id||t.dataset.f!=="s")return;
+  S.c[id]=Object.assign({},S.c[id],{s:+t.value});
+  if(+t.value===2&&!S.c[id].d){const n=new Date();S.c[id].d=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`}
+  persist();render()});
+$("list").addEventListener("input",e=>{const t=e.target,id=t.dataset.id,f=t.dataset.f;if(!id||f==="s")return;S.c[id]=Object.assign({},S.c[id],{[f]:t.value});persist();renderReport();
+  const r=calc();$("fHrs").textContent=Math.round(r.hrs)+" h"});
+["q","fTrack","fStat"].forEach(k=>$(k).addEventListener("input",renderList));
+
+const fmt=d=>{if(!d)return"";const[y,m,dd]=d.split("-");return new Date(+y,+m-1,+dd).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+const today=()=>new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+
+function reportInner(r){
+  const P=S.p,chk=(ok,t)=>`<li class="${ok?"y":""}">${esc(t)}</li>`;
+  const prog=C.filter(c=>st(c[0])===1);
+  return `<h3 style="font-size:22px">${esc(P.name||"Applicant")}: certification progress</h3>
+  <p class="muted" style="margin:6px 0 0">${esc([P.role,P.email,P.phone].filter(Boolean).join(" · ")||"Add your details above")} · Report generated ${esc(today())}</p>
+  <div class="rk"><div><b>${r.n}/15</b><span>Certificates completed</span></div><div><b>${r.core}/6</b><span>Core certificates</span></div><div><b>${r.cats.size}/11</b><span>Categories covered</span></div><div><b>${Math.round(r.hrs)} h</b><span>Estimated study time</span></div></div>
+  <p style="margin:4px 0"><strong>Status:</strong> ${esc(r.level)}${P.task?` · Practical assessment: ${esc(P.task)}${P.score?` (${esc(P.score)}%)`:""}`:""}</p>
+  <ul class="chk">${chk(r.ok15,"At least 15 certificates")}${chk(r.okCore,"All 6 core certificates")}${chk(r.okCat,"All 11 categories covered"+(r.okCat?"":" (missing "+r.missing.map(c=>c[0]).join(", ")+")"))}${chk(r.okProof,"Date and certificate ID or link for every completed item")}</ul>
+  <h4 style="margin:16px 0 0">Completed (${r.n})</h4>
+  ${r.n?`<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Certification</th><th>Cat.</th><th>Provider</th><th>Date</th><th>ID / link</th></tr></thead><tbody>${r.done.map((c,i)=>{const x=S.c[c[0]];return`<tr><td>${i+1}</td><td>${esc(c[2])}${CORE.includes(c[0])?" (core)":""}</td><td>${c[1]}${c[6]?"/"+c[6]:""}</td><td>${esc(c[3])}</td><td style="white-space:nowrap">${esc(fmt(x.d))}</td><td style="overflow-wrap:anywhere">${esc(x.l||"")}</td></tr>`}).join("")}</tbody></table></div>`:'<p class="muted">None yet.</p>'}
+  ${prog.length?`<h4 style="margin:16px 0 0">In progress (${prog.length})</h4><p style="margin:4px 0;font-size:14px">${prog.map(c=>esc(c[2])).join(" · ")}</p>`:""}
+  <h4 style="margin:16px 0 0">Kenya-focused modules</h4><p style="margin:4px 0;font-size:14px">${MODS.filter(m=>S.m[m[0]]).map(m=>esc(m[1])).join(" · ")||"None completed"}</p>
+  ${P.start||P.target?`<p class="muted" style="margin-top:10px">Started ${esc(fmt(P.start)||"—")} · Target ${esc(fmt(P.target)||"—")}</p>`:""}`;
+}
+function renderReport(){$("report").innerHTML=reportInner(calc())}
+
+function csv(){
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const rows=[["Category","Certification","Provider","Core","Status","Date earned","Certificate ID / link","Est. hours","Link"]];
+  C.forEach(c=>{const x=S.c[c[0]]||{};rows.push([c[1],c[2],c[3],CORE.includes(c[0])?"Yes":"",STAT[x.s||0],x.d||"",x.l||"",c[4],"https://"+c[5]])});
+  return rows.map(r=>r.map(q).join(",")).join("\r\n");
+}
+const slug=()=>(S.p.name||"applicant").trim().replace(/[^A-Za-z0-9]+/g,"_")||"applicant";
+const say=t=>{$("msg").textContent=t};
+async function save(filename,data){
+  if(!dl){try{const b=data instanceof Blob?data:new Blob([data],{type:filename.endsWith(".pdf")?"application/pdf":"text/csv"});const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say("Downloaded "+filename)}catch(e){say("Couldn't download the file. Try Copy summary instead.")}return}
+  try{await dl.save({filename,data});say("Saved "+filename)}
+  catch(e){say(e&&e.code==="declined"?"Download cancelled.":e&&e.code==="host_unavailable"?"This app can't save files. Open the tracker in a browser to download.":"Couldn't save the file. Try Copy summary instead.")}
+}
+let libs=null;
+function loadScript(src){return new Promise((ok,no)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
+function loadPdf(){if(!libs)libs=loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js").then(()=>loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"));return libs}
+function buildPdf(){
+  const r=calc(),P=S.p,{jsPDF}=window.jspdf,d=new jsPDF({unit:"mm",format:"a4"});
+  const W=210,M=15,NAVY=[20,40,75],OR=[242,107,29],GR=[95,107,125];
+  const head=()=>{d.setFillColor(...NAVY);d.rect(0,0,W,16,"F");d.setFillColor(...OR);d.rect(0,16,W,1.2,"F");
+    d.setTextColor(255);d.setFont("helvetica","bold");d.setFontSize(11);d.text("Atei Devops",M,10.5);
+    d.setFont("helvetica","normal");d.setFontSize(9);d.text("Certification Progress Report",W-M,10.5,{align:"right"})};
+  head();
+  let y=30;d.setTextColor(...NAVY);d.setFont("helvetica","bold");d.setFontSize(18);d.text(P.name||"Applicant",M,y);
+  y+=6;d.setFont("helvetica","normal");d.setFontSize(9.5);d.setTextColor(...GR);
+  d.text([P.role,P.email,P.phone].filter(Boolean).join("   |   ")||"Details not added",M,y);
+  y+=5;d.text("Generated "+today()+(P.start?"   |   Started "+fmt(P.start):"")+(P.target?"   |   Target "+fmt(P.target):""),M,y);
+  y+=7;const k=[[r.n+"/15","Certificates"],[r.core+"/6","Core"],[r.cats.size+"/11","Categories"],[Math.round(r.hrs)+" h","Study time"]],bw=(W-2*M-9)/4;
+  k.forEach((x,i)=>{const bx=M+i*(bw+3);d.setDrawColor(230,223,208);d.setFillColor(253,241,232);d.roundedRect(bx,y,bw,18,2,2,"FD");
+    d.setTextColor(...OR);d.setFont("helvetica","bold");d.setFontSize(16);d.text(x[0],bx+4,y+9);
+    d.setTextColor(...GR);d.setFont("helvetica","normal");d.setFontSize(8.5);d.text(x[1],bx+4,y+14.5)});
+  y+=25;d.setTextColor(...NAVY);d.setFont("helvetica","bold");d.setFontSize(10.5);d.text("Status: ",M,y);
+  d.setFont("helvetica","normal");d.text(r.level+(P.task?"   |   Practical assessment: "+P.task+(P.score?" ("+P.score+"%)":""):""),M+15,y);
+  y+=3;
+  d.autoTable({startY:y,margin:{left:M,right:M},theme:"grid",head:[["Joining rule","Met"]],
+    body:[["At least 15 certificates",r.ok15?"Yes":"No"],["All 6 core certificates",r.okCore?"Yes":"No"],
+      ["All 11 categories covered"+(r.okCat?"":" (missing "+r.missing.map(c=>c[0]).join(", ")+")"),r.okCat?"Yes":"No"],
+      ["Date and certificate ID or link for every completed item",r.okProof?"Yes":"No"]],
+    headStyles:{fillColor:NAVY,fontSize:9},styles:{fontSize:9,cellPadding:2.2,lineColor:[230,223,208]},columnStyles:{1:{cellWidth:20,halign:"center",fontStyle:"bold"}},
+    didParseCell:h=>{if(h.section==="body"&&h.column.index===1)h.cell.styles.textColor=h.cell.raw==="Yes"?[18,122,74]:[192,57,43]}});
+  y=d.lastAutoTable.finalY+8;
+  d.setTextColor(...NAVY);d.setFont("helvetica","bold");d.setFontSize(12);d.text("Completed certifications ("+r.n+")",M,y);
+  d.autoTable({startY:y+2,margin:{left:M,right:M,top:24},theme:"grid",
+    head:[["#","Certification","Cat.","Provider","Date","Certificate ID / link"]],
+    body:r.done.length?r.done.map((c,i)=>{const x=S.c[c[0]];return[i+1,c[2]+(CORE.includes(c[0])?" (core)":""),c[1]+(c[6]?"/"+c[6]:""),c[3],fmt(x.d),x.l||""]}):[["","None yet","","","",""]],
+    headStyles:{fillColor:NAVY,fontSize:8.5},styles:{fontSize:8.2,cellPadding:2,lineColor:[230,223,208],overflow:"linebreak"},
+    alternateRowStyles:{fillColor:[251,247,239]},
+    columnStyles:{0:{cellWidth:8},1:{cellWidth:58},2:{cellWidth:13},3:{cellWidth:30},4:{cellWidth:22},5:{cellWidth:"auto"}},
+    didDrawPage:()=>head()});
+  y=d.lastAutoTable.finalY+8;
+  const prog=C.filter(c=>st(c[0])===1).map(c=>c[2]),mods=MODS.filter(m=>S.m[m[0]]).map(m=>m[1]);
+  const block=(t,txt)=>{const lines=d.splitTextToSize(txt,W-2*M);if(y+8+lines.length*4.5>282){d.addPage();head();y=28}
+    d.setTextColor(...NAVY);d.setFont("helvetica","bold");d.setFontSize(11);d.text(t,M,y);
+    d.setFont("helvetica","normal");d.setFontSize(9);d.setTextColor(40,40,40);d.text(lines,M,y+5);y+=10+lines.length*4.5};
+  block("In progress ("+prog.length+")",prog.join("; ")||"None");
+  block("Kenya-focused modules",mods.join("; ")||"None completed");
+  const n=d.getNumberOfPages();
+  for(let i=1;i<=n;i++){d.setPage(i);d.setDrawColor(230,223,208);d.line(M,285,W-M,285);d.setFontSize(8);d.setTextColor(...GR);
+    d.text("ateidevops.co.ke  |  Attach your certificate files when you apply",M,290);d.text("Page "+i+" of "+n,W-M,290,{align:"right"})}
+  return d.output("arraybuffer");
+}
+$("dlPdf").addEventListener("click",async()=>{
+  say("Preparing PDF…");
+  try{await loadPdf()}catch(e){libs=null;say("Couldn't load the PDF builder. Check your connection and try again.");return}
+  let buf;try{buf=buildPdf()}catch(e){say("Couldn't build the PDF.");return}
+  await save(`Atei Devops Progress Report - ${slug()}.pdf`,buf);
+});
+$("dlCsv").addEventListener("click",()=>save(`Atei Devops Certifications - ${slug()}.csv`,csv()));
+$("cp").addEventListener("click",async()=>{
+  const r=calc(),P=S.p;
+  const t=[`Atei Devops certification progress - ${P.name||"Applicant"}`,`Role: ${P.role||"-"} | ${P.email||""} ${P.phone||""}`.trim(),`Generated ${today()}`,"",
+  `Certificates: ${r.n}/15 | Core: ${r.core}/6 | Categories: ${r.cats.size}/11 | Study: ${Math.round(r.hrs)} h`,`Status: ${r.level}${P.task?` | Assessment: ${P.task}${P.score?` (${P.score}%)`:""}`:""}`,"","Completed:",
+  ...r.done.map((c,i)=>`${i+1}. ${c[2]} (${c[1]}) - ${fmt(S.c[c[0]].d)} - ${S.c[c[0]].l||"no ID"}`),
+  "",`Kenya modules: ${MODS.filter(m=>S.m[m[0]]).map(m=>m[1]).join(", ")||"none"}`].join("\n");
+  try{await navigator.clipboard.writeText(t);say("Summary copied.")}catch(e){say("Copy isn't allowed here. Select the report text and copy it manually.")}
+});
+$("rs").addEventListener("click",()=>$("conf").classList.add("show"));
+$("rsNo").addEventListener("click",()=>$("conf").classList.remove("show"));
+$("rsYes").addEventListener("click",()=>{S=blank();persist();fill();render();$("conf").classList.remove("show");say("Tracker reset.")});
+
+fill();render();
+}
+</script>
+</body>
+</html>
